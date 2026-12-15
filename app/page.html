@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("darkUi")==="1")document.documentElement.classList.add("dark-ui")}catch{}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Obliviate</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--border:#e3e8ef;--text:#1c2027;--muted:#5b6370;--faint:#9aa3b1;--hover:#f2f4f7;--sel:#e4ecf9;--accent:#2a6fdb;--accent-fg:#fff;--btn-border:#8b94a3;--code-bg:#fbfbfc;--pre-bg:#f2f4f7;--url-bg:#e9edf3;--pop:#1c2027;--pop-fg:#f2f4f7;--ok-bg:#e4f3e8;--ok:#5b9b6b;--ok-fg:#2e8b57;--warn-bg:#fff4dc;--warn:#c99a2e;--warn-fg:#8a6412;--bad-bg:#fdf3f2;--bad:#c0392b;--q-bg:#eef1f6;--step-done:#f3faf5;--step-bad:#fff5f3;--step-warn:#fffaf0;--m-other:#ffe8a3;--m-name:#ffd6d6;--m-id:#d6e4ff;--m-date:#d8f3dc;--m-place:#f3d8f0;--m-org:#e8dcc8;--m-find:#ffb3a7;--shadow:rgba(0,0,0,.3)}
+.dark-ui{--bg:#0a0a0a;--card:#171717;--border:#262626;--text:#fafafa;--muted:#94a3b8;--faint:#64748b;--hover:#1e293b;--sel:#422006;--accent:#fbbf24;--accent-fg:#0a0a0a;--btn-border:#3f3f46;--code-bg:#111;--pre-bg:#111;--url-bg:#1e293b;--pop:#fafafa;--pop-fg:#0a0a0a;--ok-bg:#0f2f22;--ok:#34d399;--ok-fg:#34d399;--warn-bg:#2a1f05;--warn:#fbbf24;--warn-fg:#fbbf24;--bad-bg:#2a1212;--bad:#f87171;--q-bg:#1e293b;--step-done:#0f2f22;--step-bad:#2a1212;--step-warn:#2a1f05;--m-other:#5a4a12;--m-name:#5a2a2a;--m-id:#1f3a6b;--m-date:#1f4a2e;--m-place:#4a2a48;--m-org:#4a3a22;--m-find:#7a2e24;--shadow:rgba(0,0,0,.7)}
+html{background:var(--bg);color-scheme:light}html.dark-ui{color-scheme:dark}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);margin:0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{display:flex;gap:14px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;flex-wrap:wrap}
+h1{font-size:1.1rem;margin:0}h1 a{color:inherit}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px}.crumbs span{color:var(--faint)}
+.totals{margin-left:auto;display:flex;gap:16px;font-size:13px;color:var(--muted);align-items:center;flex-wrap:wrap}.totals strong{color:var(--text)}
+section{padding:20px;display:grid;gap:14px;align-content:start;max-width:1280px;margin:0 auto;box-sizing:border-box}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;display:grid;gap:10px;min-width:0}
+.card h2{font-size:14px;margin:0;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;padding:6px 12px;border:1px solid var(--btn-border);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+button.sm{padding:3px 9px;font-size:13px}
+input[type=text]{font:inherit;padding:6px 10px;border:1px solid var(--btn-border);border-radius:6px;min-width:260px;background:var(--card);color:var(--text)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+th{text-align:left;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}
+td .n{font-weight:600}td .t{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--btn-border);color:var(--text);white-space:nowrap}
+.tag.ok{background:var(--ok-bg);border-color:var(--ok)}.tag.busy{background:var(--warn-bg);border-color:var(--warn)}.tag.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.tag.gate{background:var(--step-warn);border-color:var(--warn);color:var(--warn-fg)}.tag.q{background:var(--q-bg);border-color:var(--faint);color:var(--muted)}
+.pinned{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}.pinned .stale{color:var(--warn)}
+.verdict{font-weight:600}.verdict.pass{color:var(--ok-fg)}.verdict.findings{color:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tabs a{padding:8px 14px;border-radius:6px 6px 0 0;color:var(--muted)}.tabs a:hover{background:var(--hover);text-decoration:none}
+.tabs a.on{color:var(--text);font-weight:600;border-bottom:2px solid var(--accent);margin-bottom:-1px}
+.tabs .cnt{font-size:12px;color:var(--faint);margin-left:4px}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.models .role{display:grid;gap:6px;align-content:start;min-width:0}.models b{font-weight:600}.pick{position:relative}.pick summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;user-select:none}.pick summary::-webkit-details-marker{display:none}.pick summary:hover{border-color:var(--btn-border)}.pick[open] summary{border-color:var(--accent)}.pick .pv{display:grid;flex:1;min-width:0}.pick .pn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick .chev{color:var(--muted);flex:none;transition:transform .15s}.pick[open] .chev{transform:rotate(180deg)}.pick .bad{color:var(--bad)}.pick .menu{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:4px;display:grid}.pick .grp{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:8px 8px 4px}.pick .opt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;border-radius:6px;padding:7px 8px;text-align:left;background:none;color:var(--text)}.pick .opt:hover{background:var(--hover)}.pick .opt.on{background:var(--sel);font-weight:600}
+.step{border:1px solid var(--border);border-radius:8px;padding:10px;display:grid;gap:6px;align-content:start;min-height:84px;background:var(--card);cursor:pointer}
+.step.active{box-shadow:0 0 0 2px var(--accent) inset}
+.step .sh{display:flex;align-items:center;gap:6px}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--muted);font-size:12px;font-weight:600}
+.step .lbl{font-weight:600}.step .sd{font-size:12px;color:var(--muted);line-height:1.35}
+.step.done,.step.copied{border-color:var(--ok);background:var(--step-done)}.step.done .num,.step.copied .num{background:var(--ok);color:var(--accent-fg)}
+.step.copied{border-style:dashed}
+.step.findings{border-color:var(--bad);background:var(--step-bad)}.step.findings .num{background:var(--bad);color:#fff}
+.step.running{border-color:var(--warn);background:var(--step-warn)}.step.running .num{background:var(--warn);color:var(--accent-fg)}
+.step.failed{border-color:var(--bad);background:var(--step-bad)}.step.failed .num{background:var(--bad);color:#fff}
+.step.pending{opacity:.6}
+.bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;flex:1;min-width:120px}.bar>div{height:100%;background:var(--accent);transition:width .6s}
+.bar.pulse>div{width:40%;animation:slide 1.4s ease-in-out infinite alternate}
+@keyframes slide{from{margin-left:0}to{margin-left:60%}}
+.viewer{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.viewer>.card:first-child{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box}
+.tree{font-size:13px}.tree .node{display:block;color:inherit;padding:3px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tree .node:hover{background:var(--hover);text-decoration:none}.tree .node.active{background:var(--sel)}
+.tree .dir{font-weight:600}.tree .file{color:var(--text);opacity:.85}.tree .file.hit::after{content:" ●";color:var(--bad)}.tree .file.flag::after{content:" ●";color:var(--warn)}.tree .file.hit.flag::after{content:" ● ●";color:var(--bad)}.tree .nums{float:right;color:var(--faint);font-size:11px;padding-left:6px}
+button:active:not(:disabled){transform:translateY(1px)}button.busy{opacity:.55}body.busy,body.busy *{cursor:progress}
+.step .redo{padding:0 6px;border-radius:5px;color:var(--faint);font-size:15px;line-height:20px}.step .redo:hover{background:var(--hover);color:var(--text)}.step .redo{position:relative}.step .redo:hover::after{content:"rerun from " attr(data-stage);position:absolute;right:0;bottom:calc(100% + 4px);white-space:nowrap;font-size:12px;line-height:1.4;padding:3px 8px;border-radius:5px;background:var(--pop);color:var(--pop-fg);z-index:5;pointer-events:none}
+.tabs a.btn{padding:6px 12px;border-radius:6px;background:var(--accent);color:var(--accent-fg);font-weight:600;margin-bottom:6px}.tabs a.btn:hover{background:var(--accent);opacity:.9;text-decoration:none}
+.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button.on{background:var(--pop);color:var(--pop-fg)}
+.seg a{display:inline-block;padding:3px 9px;font-size:13px;border:1px solid var(--btn-border);color:inherit;margin-left:-1px}.seg a:first-child{border-radius:6px 0 0 6px}.seg a:last-child{border-radius:0 6px 6px 0}.seg a.on{background:var(--pop);color:var(--pop-fg);border-color:var(--pop)}.seg a:hover{text-decoration:none;background:var(--hover)}.seg a.on:hover{background:var(--pop)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.cols .code{max-height:70vh}.cols .pageview{max-width:100%}.cols .pageview img{width:100%}
+.code{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code-bg);border:1px solid var(--border);border-radius:6px;max-height:75vh;overflow:auto}
+.ln{display:flex}.ln:hover{background:var(--hover)}.ln .no{width:48px;flex:none;text-align:right;padding-right:10px;color:var(--faint);user-select:none}.ln .tx{white-space:pre-wrap;word-break:break-word;padding-right:10px}
+mark{padding:0 2px;border-radius:3px;background:var(--m-other);color:inherit}mark.name{background:var(--m-name)}mark.id{background:var(--m-id)}mark.date{background:var(--m-date)}mark.place{background:var(--m-place)}mark.org{background:var(--m-org)}mark.other{background:var(--border)}mark.finding{background:var(--m-find);outline:2px solid var(--bad)}
+.side{font-size:12px;color:var(--muted);margin:4px 0}
+pre{background:var(--pre-bg);color:var(--text);border-radius:6px;padding:10px;margin:0;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto}
+pre.stream{max-height:400px}
+.note{font-size:12.5px;color:var(--warn-fg);background:var(--warn-bg);border:1px solid var(--warn);border-radius:6px;padding:6px 10px}
+.frozen{background:var(--warn-bg);border:1px solid var(--warn);border-radius:6px;padding:8px 10px;font-size:13px;display:grid;gap:6px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thumb{display:block;border:1px solid var(--border);border-radius:6px;overflow:hidden;color:inherit;background:var(--card);cursor:pointer}
+.thumb img{width:100%;height:190px;object-fit:cover;object-position:top;display:block}
+.thumb .t{font-size:11px;padding:4px 6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pageview{position:relative;display:inline-block;justify-self:start;width:fit-content;margin:8px 0;border:1px solid var(--border);max-width:100%}
+.pageview img{display:block;max-width:100%;height:auto}
+.pageview .box{position:absolute;border:2px solid #c0392b;background:rgba(192,57,43,.12);box-sizing:border-box}
+.pageview .box.name{border-color:#c0392b}.pageview .box.id{border-color:#2a6fdb;background:rgba(42,111,219,.12)}.pageview .box.date{border-color:#2e8b57;background:rgba(46,139,87,.12)}.pageview .box.signature{border-color:#111;background:rgba(0,0,0,.25)}
+.pageview .box.finding{border-color:#e74c3c;border-style:dashed;background:rgba(231,76,60,.15)}
+.pageview .box:hover::after{content:attr(data-label);position:absolute;left:0;top:100%;background:var(--pop);color:var(--pop-fg);font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap;z-index:3}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10}.modal.open{display:flex}
+#ask{z-index:20}#ask .box{width:440px;gap:10px}#ask .box strong{font-size:1.05rem}#ask .box .say{line-height:1.5;overflow-wrap:anywhere}#ask .box input{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px}#ask .box .row{margin-top:6px}#ask button{min-width:84px}#ask button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.modal .box{background:var(--card);border-radius:10px;padding:20px;width:560px;max-width:92vw;max-height:90vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;display:grid;gap:12px;box-shadow:0 12px 40px var(--shadow)}.modal table td{padding:4px 8px;overflow-wrap:anywhere;word-break:break-word}.modal input[type=text],.modal select{max-width:100%;box-sizing:border-box;text-overflow:ellipsis}.modal .row>select{flex:1 1 200px;min-width:0}
+textarea{font:14px/1.5 ui-monospace,Menlo,monospace;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--code-bg);color:var(--text)}
+textarea[readonly]{opacity:.7}
+select{font:inherit;padding:3px 6px;border:1px solid var(--btn-border);border-radius:6px;background:var(--card);color:var(--text)}
+code{color:inherit}
+table.groups th{padding:4px 8px}table.groups td{padding:3px 8px}table.groups code{font-size:12px}
+details summary{cursor:pointer}
+.dmb{width:42px;height:24px;background-color:#1a1a1a;border-radius:24px;border:0;padding:0;cursor:pointer;display:inline-block;transition:background-color 300ms ease;flex:none}
+.dmb.on{background-color:#fefae0}
+.dmb .thumb{width:24px;height:24px;border-radius:50%;background-color:#fefae0;border:3px solid #1a1a1a;position:relative;transition:transform 500ms ease-in-out,background-color 300ms ease,border-color 300ms ease;overflow:hidden;box-sizing:border-box;padding:0;display:block}
+.dmb.on .thumb{transform:translateX(18px);background-color:#1a1a1a;border-color:#fefae0}
+.dmb .moon{width:18px;height:18px;border-radius:50%;background-color:#1a1a1a;border:3px solid #fefae0;box-sizing:border-box;transition:background-color 300ms ease,border-color 300ms ease}
+.dmb.on .moon{background-color:#fefae0;border-color:#1a1a1a}
+.dmb .shade{position:absolute;width:9px;height:18px;border-top-right-radius:9px;border-bottom-right-radius:9px;top:0;right:0;background-color:#fefae0;transition:all 500ms ease-in-out,background-color 300ms ease}
+.dmb.on .shade{width:12px;height:12px;border-radius:50%;background-color:#1a1a1a}
+@media (max-width:900px){.models{grid-template-columns:1fr}.viewer{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">Obliviate</a></h1>
+  <div class="crumbs" id="crumbs"></div>
+  <div class="totals" id="totals"></div>
+  <span class="who small" id="who"></span>
+  <button type="button" class="dmb" id="dmb" aria-label="Toggle dark mode"><div class="thumb"><div class="moon"></div><div class="shade"></div></div></button>
+</header>
+<input type="file" id="zip" accept=".zip" style="display:none">
+<section id="app"></section>
+<div class="modal" id="modal"></div>
+<div class="modal" id="ask"></div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const api = (path, opts) => fetch(path, opts).then(async (r) => { if (r.status === 401) { location.href = "/login"; return new Promise(() => {}); } const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
+const post = (path, body) => api(path, { method: "POST", body });
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const moved = (m) => (m?.offset_unit === "months" ? `${-m.offset_months} months` : `${m?.offset_days} days`);
+const ANSI = { 30: "#6b7280", 31: "#e5484d", 32: "#30a46c", 33: "#d4a017", 34: "#3b82f6", 35: "#b86bd6", 36: "#0ea5b7", 37: "#9ca3af", 90: "#6b7280", 91: "#f87171", 92: "#4ade80", 93: "#facc15", 94: "#60a5fa", 95: "#c084fc", 96: "#22d3ee", 97: "#e5e7eb" };
+function ansi(t) {
+  let out = "", open = false, bold = false, color = null;
+  const flush = () => { if (open) { out += "</span>"; open = false; } };
+  const start = () => { if (bold || color) { out += `<span style="${color ? "color:" + color + ";" : ""}${bold ? "font-weight:600" : ""}">`; open = true; } };
+  const parts = String(t ?? "").replace(/^\$ node (?:--env-file=\S+ )?(\S+)[^\n]*/, "$ node $1 … (full command in the log file)").split(/(\x1b\[[0-9;]*m)/);
+  for (const part of parts) {
+    const m = /^\x1b\[([0-9;]*)m$/.exec(part);
+    if (!m) { out += esc(part); continue; }
+    flush();
+    for (const code of (m[1] || "0").split(";").map(Number)) { if (code === 0) { bold = false; color = null; } else if (code === 1) bold = true; else if (code === 22) bold = false; else if (code === 39) color = null; else if (ANSI[code]) color = ANSI[code]; }
+    start();
+  }
+  flush();
+  return out.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
+}
+const fmt = (sec) => (sec >= 3600 ? `${Math.floor(sec / 3600)}h${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}m` : sec >= 60 ? `${Math.floor(sec / 60)}m${String(sec % 60).padStart(2, "0")}s` : `${sec}s`);
+const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dur = (a, b) => (a && b ? fmt(Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000))) : "");
+const usd = (x) => `$${(x ?? 0).toFixed(2)}`;
+const gb = (b) => `${(b / 1e9).toFixed(b < 1e10 ? 1 : 0)} GB`;
+
+let state = null, repos = null, models = null, repoData = {}, depData = {}, summaries = {}, trees = {}, fileData = null, fileKey = null, openDirs = new Set(), sel = {}, side = "both", editing = false, lastKey = null, treeFilter = "", treeOnly = null, scrolledTo = null;
+let route = { view: "home" };
+const parseRoute = () => {
+  const p = decodeURIComponent(location.pathname).replace(/\/$/, "");
+  let m;
+  if (p === "") return { view: "home" };
+  if (p === "/queue") return { view: "queue" };
+  if ((m = /^\/repos\/([0-9]{8}-[0-9]{6})(?:\/(survey|ocr|files|deployments)(?:\/(.*))?)?$/.exec(p))) {
+    const [, id, tab, rest] = m;
+    if (!tab) return { view: "repo", id };
+    if (tab === "deployments") { const dm = /^(\d+)(\/files(?:\/(.+))?)?$/.exec(rest || ""); return dm ? { view: "dep", id, n: +dm[1], file: dm[3] || null, files: Boolean(dm[2]) } : { view: "repo", id }; }
+    return { view: tab, id, file: tab === "files" ? rest || null : null };
+  }
+  return { view: "404", path: p };
+};
+const go = (path) => { if (location.pathname !== path) history.pushState(null, "", path); route = parseRoute(); fileData = null; fileKey = null; lastKey = null; load().then(render); };
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (!a || a.target === "_blank" || a.hasAttribute("download") || !a.getAttribute("href").startsWith("/") || a.getAttribute("href").startsWith("/api/") || a.getAttribute("href") === "/logout") return;
+  e.preventDefault();
+  go(a.getAttribute("href"));
+});
+window.onpopstate = () => { route = parseRoute(); fileData = null; fileKey = null; lastKey = null; load().then(render); };
+
+async function load() {
+  try {
+    const r = route;
+    const jobs = [api("/api/state").then((s) => (state = s))];
+    if (r.view === "home") jobs.push(api("/api/repos").then((x) => (repos = x)), api("/api/models").then((x) => (models = x)));
+    if (r.id) jobs.push(api(`/api/repos/${r.id}`).then((x) => (repoData[r.id] = x)).catch((e) => (repoData[r.id] = { error: e.message })));
+    if (r.view === "dep") jobs.push(api(`/api/repos/${r.id}/deployments/${r.n}`).then((x) => (depData[`${r.id}:${r.n}`] = x)).catch((e) => (depData[`${r.id}:${r.n}`] = { error: e.message })));
+    if ((r.view === "files" || r.view === "dep") && !trees[r.id]) jobs.push(api(`/api/repos/${r.id}/tree`).then((x) => (trees[r.id] = x)));
+    if (r.file) { const key = `${r.id}:${r.n ?? "-"}:${r.file}`; if (fileKey !== key) { fileKey = key; fileData = null; jobs.push(api(`/api/repos/${r.id}/file?path=${encodeURIComponent(r.file)}${r.n ? `&dep=${r.n}` : ""}`).then((x) => (fileData = x)).catch((e) => (fileData = { error: e.message }))); } }
+    await Promise.all(jobs);
+  } catch (e) { console.error(e); }
+}
+
+const dmb = $("#dmb");
+dmb.classList.toggle("on", document.documentElement.classList.contains("dark-ui"));
+dmb.onclick = () => { const on = document.documentElement.classList.toggle("dark-ui"); dmb.classList.toggle("on", on); try { localStorage.setItem("darkUi", on ? "1" : "0"); } catch {} };
+
+function renderHeader() {
+  const s = state;
+  if (!s) return;
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  const sum = (since) => s.recent.filter((x) => new Date(x.at) >= since).reduce((a, x) => a + x.cost, 0);
+  $("#totals").innerHTML = `<span>today <strong>${usd(sum(day))}</strong></span><span>month <strong>${usd(sum(month))}</strong></span><span>all <strong>${usd(s.totals.cost)}</strong></span><span>disk <strong>${gb(s.disk.used)}</strong> used · ${gb(s.disk.avail)} free</span><a class="tag ${s.running.length || s.queued.length ? "busy" : "q"}" href="/queue">${s.running.length} running · ${s.queued.length} queued</a>`;
+  const r = route, name = r.id && repoData[r.id]?.name;
+  const crumbs = r.view === "queue" ? [["queue", null]] : r.id ? [[name ?? r.id, r.view === "repo" ? null : `/repos/${r.id}`]] : [];
+  if (r.view === "survey" || r.view === "ocr" || r.view === "files") crumbs.push([r.view, null]);
+  if (r.view === "dep") crumbs.push([`deployment ${r.n}`, r.file ? `/repos/${r.id}/deployments/${r.n}` : null]);
+  if (r.file) crumbs.push([r.file.split("/").pop(), null]);
+  $("#who").innerHTML = `<strong title="${esc(s.user.email)}">${esc(s.user.name ?? s.user.email)}</strong>${s.auth === "password" ? ` · <a href="/logout">sign out</a>` : ` <span class="muted">(no login)</span>`}`;
+  $("#crumbs").innerHTML = crumbs.map(([t, to]) => `<span>›</span>${to ? `<a href="${to}">${esc(t)}</a>` : `<strong>${esc(t)}</strong>`}`).join("");
+  document.title = crumbs.length ? `${crumbs.map((c) => c[0]).join(" › ")} · Obliviate` : "Obliviate";
+}
+
+const surveyTag = (s) => ({ none: '<span class="tag q">no survey</span>', awaiting: '<span class="tag gate">awaiting approval</span>', approved: '<span class="tag ok">approved</span>', running: '<span class="tag busy">running</span>', queued: '<span class="tag q">queued</span>', failed: '<span class="tag bad">failed</span>' })[s.state] ?? s.state;
+const ocrTag = (r) => r.ocr.state === "done" ? `<span class="tag ok">${r.ocr.pages} pages</span>` : r.ocr.state === "running" ? '<span class="tag busy">running</span>' : r.ocr.state === "queued" ? '<span class="tag q">queued</span>' : r.ocr.state === "failed" ? '<span class="tag bad">failed</span>' : r.scans ? '<span class="tag gate">not run</span>' : '<span class="muted">–</span>';
+const depTag = (d) => !d ? '<span class="muted">–</span>' : d.state === "running" ? `<span class="tag busy">#${d.n} ${d.stage} running</span>` : d.state === "queued" ? `<span class="tag q">#${d.n} queued</span>` : d.state === "failed" ? `<span class="tag bad">#${d.n} failed</span>` : d.state === "stopped" ? `<span class="tag q">#${d.n} stopped</span>` : d.verdict === null ? `<span class="muted">#${d.n} · done</span>` : d.findings ? `<span class="verdict findings">#${d.n} · ${d.findings} findings</span>` : `<span class="verdict pass">#${d.n} · verified</span>`;
+const pinned = (d) => `<span class="pinned">${d.stale.survey ? `<span class="stale" title="survey changed after this ran">survey ${d.pinned.survey} ⚠</span>` : `survey ${d.pinned.survey}`}${d.pinned.ocr ? ` · ${d.stale.ocr ? `<span class="stale" title="OCR re-run after this">ocr ${d.pinned.ocr} ⚠</span>` : `ocr ${d.pinned.ocr}`}` : ""} · code ${d.pinned.code}</span>`;
+const bar = (p) => `<div class="bar ${p.total > 1 && p.done ? "" : "pulse"}"><div style="width:${p.total ? Math.round((100 * p.done) / p.total) : 0}%"></div></div><span class="muted small">${p.total > 1 ? `${p.done}/${p.total} · ` : ""}${fmt(p.elapsed)}${p.eta !== null ? ` · ~${fmt(p.eta)} left${p.basis === "last run" ? " (last run took " + fmt(p.last) + ")" : ""}` : ""}</span>`;
+
+let filter = "";
+function home() {
+  const list = (repos ?? []).filter((r) => !filter || r.name.toLowerCase().includes(filter.toLowerCase()) || (r.by ?? "").toLowerCase().includes(filter.toLowerCase()));
+  const rows = list.map((r) => `<tr class="click" onclick="go('/repos/${r.id}')"><td><a href="/repos/${r.id}" class="n" style="color:inherit">${esc(r.name)}</a><div class="t">${r.files} files${r.scans === null ? "" : r.scans ? ` · ${r.scans} scans` : " · no scans"}</div></td><td>${when(r.uploaded)}</td><td>${esc(r.by ?? "")}</td><td>${surveyTag(r.survey)}</td><td>${ocrTag(r)}</td><td>${r.deployments || ""}</td><td>${r.last ? `<a href="/repos/${r.id}/deployments/${r.last.n}" style="color:inherit">${depTag(r.last)}</a> <span class="t">${when(r.last.started)}</span>` : '<span class="muted">–</span>'}</td><td>${usd(r.cost)}</td></tr>`).join("");
+  const users = state?.byUser?.filter((u) => u.by) ?? [];
+  return `<div class="row"><button class="primary" onclick="$('#zip').value=''; $('#zip').click()">Upload zip…</button><span id="uploadMsg" class="muted"></span><input type="text" id="repoFilter" placeholder="search repos" value="${esc(filter)}" oninput="filter=this.value; render()"><span class="muted" style="margin-left:auto">${list.length} of ${repos?.length ?? 0} repos</span></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>repo</th><th>uploaded</th><th>by</th><th>survey</th><th>ocr</th><th>deployments</th><th>last</th><th>cost</th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="muted">${repos ? "No repos yet. Upload a zip." : "loading…"}</td></tr>`}</tbody></table></div>
+  ${modelsCard()}
+  ${users.length ? `<div class="card"><h2>this month by person</h2><table><thead><tr><th>who</th><th>deployments</th><th>spent</th></tr></thead><tbody>${users.map((u) => `<tr><td>${esc(u.by)}</td><td>${u.deployments}</td><td>${usd(u.cost)}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+}
+function modelsCard() {
+  if (!models) return "";
+  const ready = models.models.filter((m) => m.ready), missing = [...new Set(models.models.filter((m) => !m.ready).map((m) => m.key))];
+  const groups = [...new Set(ready.map((m) => m.id.split(":")[0]))];
+  const name = (id) => id.slice(id.indexOf(":") + 1), prov = (id) => id.split(":")[0];
+  const role = (key, label, hint) => {
+    const cur = models.current[key], m = ready.find((x) => x.id === cur);
+    const menu = groups.map((g) => `<div class="grp">${esc(g)}</div>${ready.filter((x) => prov(x.id) === g).map((x) => `<button type="button" class="opt ${x.id === cur ? "on" : ""}" onclick="pickModel('${key}', '${esc(x.id)}')"><span>${esc(name(x.id))}</span><span class="muted small">$${x.price.in} in · $${x.price.out} out</span></button>`).join("")}`).join("");
+    return `<div class="role"><div><b>${label}</b> <span class="muted small">${hint}</span></div>
+      <details class="pick"><summary><span class="pv"><span class="pn">${esc(name(cur))}</span><span class="small ${m ? "muted" : "bad"}">${m ? `${esc(prov(cur))} · $${m.price.in} in · $${m.price.out} out` : `${esc(prov(cur))} · key not set`}</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="menu">${menu}</div></details></div>`;
+  };
+  return `<div class="card"><h2>models</h2>
+    <div class="models">${role("survey", "Survey", "reads the folder once")}${role("finding", "Finding", "locate and resolve")}${role("verify", "Verify", "adversary and judge")}</div>
+    <div class="muted small">Prices are per million tokens. Each stage uses the model set here when it starts.${missing.length ? ` Models whose key is not set are hidden: add ${missing.map(esc).join(" or ")} to .env and restart.` : ""}</div></div>`;
+}
+async function pickModel(role, id) {
+  document.querySelectorAll("details.pick").forEach((d) => (d.open = false));
+  try { models = await post("/api/models", JSON.stringify({ [role]: id })); } catch (e) { tell(e.message); }
+  render();
+}
+document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.pick[open]")) if (!d.contains(e.target)) d.open = false; });
+$("#zip").onchange = () => {
+  const f = $("#zip").files[0];
+  if (!f) return;
+  const mb = (f.size / 1e6).toFixed(f.size < 1e7 ? 1 : 0);
+  $("#modal").innerHTML = `<div class="box"><strong>New repo</strong>
+    <div class="muted small">${esc(f.name)} · ${mb} MB. The name is how the repo shows up in the list; the zip's name is the default. Nothing is sent to a model until you press Run survey on the next page. The survey is one model call over samples of every file group, usually under a dollar.</div>
+    <input type="text" id="repoName" value="${esc(f.name.replace(/\.zip$/i, ""))}" maxlength="80" style="min-width:0;width:100%;box-sizing:border-box" autocomplete="off">
+    <div class="row" style="justify-content:flex-end"><button onclick="$('#modal').classList.remove('open')">Cancel</button><button class="primary" id="uploadGo">Upload</button></div></div>`;
+  $("#modal").classList.add("open");
+  const input = $("#repoName");
+  input.focus(); input.select();
+  const submit = () => doUpload(f, input.value.trim() || f.name.replace(/\.zip$/i, ""));
+  $("#uploadGo").onclick = submit;
+  input.onkeydown = (e) => { if (e.key === "Enter") submit(); if (e.key === "Escape") $("#modal").classList.remove("open"); };
+};
+function doUpload(f, name) {
+  const box = $("#modal .box");
+  const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0);
+  box.innerHTML = `<strong>${esc(name)}</strong><div class="row"><div class="bar"><div id="upBar" style="width:0%"></div></div><span class="muted small" id="upMsg">uploading ${esc(f.name)}…</span></div>`;
+  const fail = (m) => { box.innerHTML = `<strong>Upload failed</strong><div class="muted small">${esc(m)}</div><div class="row" style="justify-content:flex-end"><button onclick="$('#modal').classList.remove('open')">Close</button></div>`; };
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/upload");
+  xhr.setRequestHeader("x-filename", encodeURIComponent(f.name));
+  xhr.setRequestHeader("x-name", encodeURIComponent(name));
+  const t0 = Date.now();
+  let unpackTimer = null;
+  xhr.upload.onprogress = (e) => { if (!e.lengthComputable) return; const sec = (Date.now() - t0) / 1000, left = e.loaded > 0 && sec > 1 ? Math.round(((e.total - e.loaded) * sec) / e.loaded) : null; $("#upBar").style.width = `${Math.round((100 * e.loaded) / e.total)}%`; $("#upMsg").textContent = `${mb(e.loaded)} of ${mb(e.total)} MB${left !== null ? ` · ~${fmt(left)} left` : ""}`; };
+  xhr.upload.onload = () => { $("#upBar").style.width = "100%"; const t1 = Date.now(); const tick = () => { const m = $("#upMsg"); if (m) m.textContent = `uploaded in ${fmt(Math.round((t1 - t0) / 1000))} · unpacking on the server, ${fmt(Math.round((Date.now() - t1) / 1000))}`; }; tick(); unpackTimer = setInterval(tick, 1000); };
+  xhr.onerror = () => { clearInterval(unpackTimer); fail("network error"); };
+  xhr.onload = () => { clearInterval(unpackTimer); let j = {}; try { j = JSON.parse(xhr.responseText); } catch {} if (xhr.status >= 200 && xhr.status < 300 && j.id) { $("#modal").classList.remove("open"); go(`/repos/${j.id}/survey`); } else fail(j.error || xhr.statusText); };
+  xhr.send(f);
+}
+
+function repoHead(r, tab) {
+  const t = (key, label, cnt) => `<a href="/repos/${r.id}${key ? "/" + key : ""}" class="${tab === key ? "on" : ""}">${label}${cnt !== undefined ? `<span class="cnt">${cnt}</span>` : ""}</a>`;
+  return `<div class="card" style="padding-bottom:0;gap:6px">
+    <div class="row"><strong style="font-size:17px">${esc(r.name)}</strong><span class="muted">uploaded ${when(r.uploaded)}${r.by ? ` by ${esc(r.by)}` : ""} · ${r.files} files${r.scans === null ? "" : r.scans ? ` · ${r.scans} scans` : " · no scans"} · ${r.bytes < 1e6 ? `${Math.round(r.bytes / 1e3)} KB` : `${(r.bytes / 1e6).toFixed(r.bytes < 1e7 ? 1 : 0)} MB`} · spent ${usd(r.cost)}</span>
+      <a href="/api/repos/${r.id}/artifact?path=upload.zip" class="small" style="margin-left:auto" download>original zip</a>
+      <button class="danger sm" onclick="delRepo('${r.id}', this)" ${r.frozen ? 'disabled title="a deployment is running or queued"' : ""}>Delete repo</button></div>
+    ${r.frozen ? `<div class="note">A deployment is running or queued: survey and OCR are frozen until it finishes.</div>` : ""}
+    <div class="tabs">${t("", "Deployments", r.deployments)}${t("survey", "Survey")}${t("ocr", "OCR")}${t("files", "Files", r.files)}</div></div>`;
+}
+function ask({ title, text = "", ok = "OK", cancel = "Cancel", danger = false, input = null }) {
+  return new Promise((resolve) => {
+    const el = $("#ask"), back = document.activeElement;
+    if (askCancel) askCancel();
+    el.innerHTML = `<div class="box" role="dialog" aria-modal="true"><strong>${esc(title)}</strong>${text ? `<div class="say">${esc(text)}</div>` : ""}${input !== null ? `<input type="text" id="askInput" placeholder="${esc(input)}" maxlength="80" autocomplete="off">` : ""}
+      <div class="row" style="justify-content:flex-end">${cancel ? `<button id="askNo">${esc(cancel)}</button>` : ""}<button id="askYes" class="${danger ? "danger" : "primary"}">${esc(ok)}</button></div></div>`;
+    const close = (value) => { el.classList.remove("open"); el.onclick = null; document.removeEventListener("keydown", onKey, true); askCancel = null; back?.focus?.(); resolve(value); };
+    const yes = () => close(input !== null ? $("#askInput").value.trim() || null : true);
+    const no = () => close(input !== null ? null : false);
+    const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); no(); } else if (e.key === "Enter" && e.target.id === "askInput") { e.preventDefault(); yes(); } };
+    askCancel = no;
+    $("#askYes").onclick = yes;
+    if (cancel) $("#askNo").onclick = no;
+    el.onclick = (e) => { if (e.target === el) no(); };
+    document.addEventListener("keydown", onKey, true);
+    el.classList.add("open");
+    (input !== null ? $("#askInput") : danger && cancel ? $("#askNo") : $("#askYes")).focus();
+  });
+}
+let askCancel = null;
+const tell = (text) => ask({ title: "That did not work", text, ok: "Close", cancel: "" });
+async function delRepo(id, btn) {
+  const r = repoData[id];
+  if (!await ask({ title: `Delete ${r.name}?`, text: `${r.deployments ? `The upload and its ${r.deployments} deployment${r.deployments === 1 ? "" : "s"} are removed, with every output.` : "The upload is removed."} Cost history is kept.`, ok: "Delete", danger: true })) return;
+  const done = busy(btn);
+  try { await post(`/api/repos/${id}/delete`); delete repoData[id]; go("/"); } catch (e) { tell(e.message); }
+  done();
+}
+function busy(btn) { document.body.classList.add("busy"); if (btn) { btn.disabled = true; btn.classList.add("busy"); } return () => { document.body.classList.remove("busy"); if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove("busy"); } }; }
+async function act(path, body, after, btn) { const done = busy(btn ?? window.event?.target?.closest?.("button")); try { await post(path, body); } catch (e) { tell(e.message); } lastKey = null; await load(); render(); done(); if (after) after(); }
+async function runSurvey(id, btn) {
+  if (repoData[id].surveyDoc && !await ask({ title: "Run the survey again?", text: "It replaces the current survey and drops the approval.", ok: "Run again" })) return;
+  act(`/api/repos/${id}/survey/run`, undefined, undefined, btn);
+}
+async function runOcr(id, btn) {
+  const o = repoData[id].ocr;
+  if (o.state === "done" && !await ask({ title: "Run OCR again?", text: `All ${o.pages} pages are read again and the current OCR is replaced. Deployments already made keep their output.`, ok: "Run again" })) return;
+  act(`/api/repos/${id}/ocr/run`, undefined, undefined, btn);
+}
+async function stopDep(id, n, verify, btn) {
+  const o = verify ? { title: "Stop verify?", text: "The deployment stays done. You can run verify again later.", ok: "Stop" } : { title: `Stop deployment ${n}?`, text: "It cannot be resumed. The ↻ on a finished stage starts a new one from there.", ok: "Stop", danger: true };
+  if (!await ask(o)) return;
+  act(`/api/repos/${id}/deployments/${n}/stop`, undefined, undefined, btn);
+}
+
+function deployments(r) {
+  const est = r.estimate;
+  const open = (tab, label) => `<button class="primary sm" onclick="go('/repos/${r.id}/${tab}')">${label}</button>`;
+  const sv = r.survey.state;
+  const why = sv === "none" ? `no survey yet ${open("survey", "Run survey")}`
+    : sv === "queued" || sv === "running" ? `preparing · survey ${sv} ${r.progress.survey ? bar(r.progress.survey) : ""}`
+    : sv === "failed" ? `<span class="bad">survey failed</span> ${open("survey", "Open survey")}`
+    : sv === "awaiting" ? `survey awaits your approval ${open("survey", "Review and approve")}`
+    : r.scans && r.ocr.state !== "done" ? (r.ocr.state === "running" || r.ocr.state === "queued" ? `preparing · OCR ${r.ocr.state} ${r.progress.ocr ? bar(r.progress.ocr) : ""}` : r.ocr.state === "failed" ? `<span class="bad">OCR failed</span> <button class="primary sm" onclick="act('/api/repos/${r.id}/ocr/run')">Retry OCR</button>` : `${r.scans} scans need OCR <button class="primary sm" onclick="act('/api/repos/${r.id}/ocr/run')">Run OCR</button>`)
+    : "";
+  const counting = !why && est.counting ? `<span class="muted small row" style="gap:8px">preparing · counting tokens ${r.progress.estimate ? bar(r.progress.estimate) : ""}</span>` : "";
+  const ce = chainEstimate(est);
+  const estLabel = ce ? `about ${usd(ce.total)}` : est.counting ? "counting…" : "";
+  const rows = [...r.deploymentList].reverse().map((d) => `<tr class="click" onclick="go('/repos/${r.id}/deployments/${d.n}')"><td><a href="/repos/${r.id}/deployments/${d.n}">#${d.n}</a></td><td>${when(d.started)}${d.ended ? ` · ${dur(d.started, d.ended)}` : d.state === "running" ? ` · ${dur(d.started, new Date().toISOString())}` : ""}</td><td>${esc(d.by)}</td><td>${d.cost ? usd(d.cost) : "–"}</td><td>${depTag(d).replace(/#\d+ (· )?/, "")}</td><td>${pinned(d)}${d.from ? ` <span class="pinned">· from #${d.from.deployment} at ${d.from.stage}</span>` : ""}</td></tr>`).join("");
+  const stale = r.deploymentList.filter((d) => d.stale.survey);
+  const hist = r.history ?? [];
+  return `${repoHead(r, "")}
+  <div class="card">
+    <div class="row"><h2 style="margin-right:auto">deployments</h2>${why ? `<span class="muted small row" style="gap:8px">${why}</span>` : counting}<button class="primary" ${why ? "disabled" : `onclick="openDeploy('${r.id}')"`}>Deploy… <span style="opacity:.8">${estLabel}</span></button></div>
+    ${rows ? `<table><thead><tr><th>#</th><th>started</th><th>by</th><th>cost</th><th>verdict</th><th>pinned</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="muted">No deployments yet.</div>'}
+    ${stale.length ? `<div class="note">${stale.map((d) => "#" + d.n).join(", ")} ran on an older survey (now ${r.survey.sha}); those verdicts are not comparable with newer ones.</div>` : ""}
+  </div>
+  ${hist.length ? `<div class="card"><details><summary class="muted">activity · ${hist.length}</summary><table><tbody>${hist.map((h) => `<tr><td class="muted small" style="white-space:nowrap">${when(h.at)}</td><td>${esc(h.by ?? "")}</td><td>${esc(h.kind)}${h.stage && h.kind !== h.stage ? ` ${esc(h.stage)}` : ""}${h.mode === "count" ? " count" : ""}${h.dep ? ` <a href="/repos/${r.id}/deployments/${h.dep}">#${h.dep}</a>` : ""}${h.exit ? ` <span class="tag bad">exit ${h.exit}</span>` : ""}</td><td class="muted small">${h.cost ? usd(h.cost) : ""}</td></tr>`).join("")}</tbody></table></details></div>` : ""}`;
+}
+let deployDialog = null;
+function chainEstimate(est) {
+  if (!est?.locate) return null;
+  const inp = est.locate.input, last = est.last;
+  const scale = last && last.locate > 0 && inp > 0 ? last.locate / inp : 2.5;
+  const locate = inp * scale;
+  const others = last ? last.resolve + last.map : 0.1 * locate;
+  return { locate, others, total: locate + others, basis: last && last.locate > 0 ? `scaled like deployment #${est.lastDeployment} (${scale.toFixed(1)}× the input price)` : "a typical 2.5× the input price; output tokens are most of it" };
+}
+function openDeploy(id, from) {
+  const r = repoData[id], est = r.estimate;
+  deployDialog = { id, from: from ?? null };
+  const keepPolicy = policyState.dep && document.getElementById("dep-form") ? { values: readPolicyForm("dep"), source: policyState.dep.source, open: document.getElementById("dep-form").style.display !== "none" } : null;
+  policyState.dep = { schema: r.policySchema, templates: r.templates, defaults: Object.fromEntries(r.policySchema.map((x) => [x.key, x.default])), repoValues: r.policy.values, source: keepPolicy?.source ?? "repo default" };
+  if (!est.locate && !est.counting && !from?.stage) { post(`/api/repos/${id}/estimate/count`).then(() => { lastKey = null; load().then(render); }).catch((e) => tell(e.message)); est.counting = "queued"; }
+  const last = est.last;
+  const row = (k, how, v) => `<tr><td style="white-space:nowrap">${k}</td><td class="muted small">${how}</td><td style="text-align:right;white-space:nowrap">${v}</td></tr>`;
+  const ALL = ["locate", "resolve", "map", "write", "verify"];
+  const skip = from ? ALL.slice(0, ALL.indexOf(from.stage)) : [];
+  const chain = from?.stage === "verify" ? ["verify"] : ["locate", "resolve", "map", "write"].filter((k) => !skip.includes(k));
+  const paid = chain.filter((k) => k !== "locate" && k !== "write");
+  const ce = chainEstimate(est);
+  const locate = skip.includes("locate") ? 0 : ce ? ce.locate : null;
+  const others = paid.reduce((a, k) => a + (last ? last[k] : ce && k !== "verify" ? 0.05 * ce.locate : 0), 0);
+  const total = locate === null ? null : locate + others;
+  $("#modal").innerHTML = `<div class="box"><strong>${from ? `Run ${esc(r.name)} again from <span class="tag busy">${from.stage}</span>` : `Deploy ${esc(r.name)}`}</strong>
+    ${from ? `<div class="small">This starts a new deployment, #${r.deployments + 1}. ${skip.length ? `It keeps ${skip.map((k) => `<span class="tag q">${k}</span>`).join(" ")} from deployment #${from.deployment} as they are (already paid) and runs` : "It runs"} ${chain.map((k) => `<span class="tag busy"><strong>${k}</strong></span>`).join(" → ")} again with the code on this machine now. Deployment #${from.deployment} stays untouched, so you can compare the two.</div>` : ""}<div class="muted small">${from ? "" : `Runs ${chain.join(" → ")} as deployment #${r.deployments + 1}. `}Pins survey ${r.survey.sha}${r.ocr.sha ? `, ocr ${r.ocr.sha}` : ""}, code ${r.code}.${chain.includes("verify") ? "" : " Verify runs on demand from the deployment page."}</div>
+    <table>
+      ${skip.includes("locate") ? row("locate", `copied from #${from.deployment}`, "–") : row("locate", est.locate ? `counted ${when(est.at)} · ${Math.round(est.locate.tokens / 1000)}k tokens in, ${usd(est.locate.input)} input · ${ce.basis}` : `<span class="row" style="gap:6px"><span class="bar pulse" style="max-width:90px;min-width:60px"><span style="display:block;height:100%;width:40%;background:var(--accent)"></span></span>counting the tokens, about a minute</span>`, ce ? `~${usd(ce.locate)}` : "…")}
+      ${["resolve", "map"].map((k) => skip.includes(k) ? row(k, `copied from #${from.deployment}`, "–") : row(k, last ? `like deployment #${est.lastDeployment}` : "no finished deployment to compare; about 5% of locate", last ? usd(last[k]) : ce ? `~${usd(0.05 * ce.locate)}` : "?")).join("")}
+      ${row("write", skip.includes("write") ? `copied from #${from.deployment}` : "free", "–")}
+      ${chain.includes("verify") ? row("verify", last && last.verify ? `like deployment #${est.lastDeployment}` : "no verified deployment to compare", last && last.verify ? usd(last.verify) : "?") : ""}
+      <tr><td colspan="2"><strong>about</strong></td><td style="text-align:right;white-space:nowrap"><strong>${total === null ? "waiting for the count" : `~${usd(total)}${chain.includes("verify") && !(last && last.verify) ? " + verify" : ""}`}</strong></td></tr>
+    </table>
+    <div class="row"><strong class="small">policy</strong>${from ? `<span class="muted small">copied from #${from.deployment}</span>` : policyPicker("dep", r.templates, "repo default", false, `<option value="repo" selected>repo policy</option>`)}${from ? "" : `<button class="sm" onclick="document.getElementById('dep-form').style.display = document.getElementById('dep-form').style.display === 'none' ? '' : 'none'">edit</button>`}</div>
+    ${from ? "" : `<div class="muted small" style="overflow-wrap:anywhere">repo policy: ${esc(policySummary(r.policySchema, r.policy.values))}</div>` + policyForm("dep", r.policySchema, r.policy.values, false).replace('id="dep-form"', 'id="dep-form" style="display:none"')}
+    <div class="muted small">${state.running.length} running on this machine, ${state.queued.length} queued, cap ${state.max}.${state.running.length >= state.max ? " This one waits for a slot." : ""}</div>
+    <div class="row" style="justify-content:flex-end"><button onclick="deployDialog = null; $('#modal').classList.remove('open')">Cancel</button><button class="primary" ${total === null && !from ? 'disabled title="enabled once locate is counted"' : ""} onclick="doDeploy('${id}', ${from ? JSON.stringify(from).replace(/"/g, "&quot;") : "null"})">${total === null && !from ? "Deploy (after the count)" : from ? `Run again from ${from.stage}` : "Deploy"}</button></div></div>`;
+  $("#modal").classList.add("open");
+}
+async function doDeploy(id, from) {
+  const st = policyState.dep;
+  const policy = from ? null : st?.source?.startsWith("template:") ? { template: st.source.slice(9) } : st?.source === "custom" ? { values: readPolicyForm("dep") } : null;
+  deployDialog = null;
+  const done = busy(window.event?.target?.closest?.("button"));
+  try { const d = await post(`/api/repos/${id}/deploy`, JSON.stringify({ from, policy })); $("#modal").classList.remove("open"); go(`/repos/${id}/deployments/${d.n}`); } catch (e) { tell(e.message); }
+  done();
+}
+
+const GROUPS = ["people", "organisations", "places", "dates", "identifiers"];
+function policyForm(prefix, schema, values, ro) {
+  const rows = GROUPS.map((g) => {
+    const rules = schema.filter((x) => x.group === g);
+    if (!rules.length) return "";
+    const cells = rules.map((x) => {
+      const v = values[x.key] ?? x.default;
+      if (x.control === "fixed") return `<span class="muted">${esc(x.label)}</span>`;
+      if (x.control === "list") return `${esc(x.label)}: <input type="text" data-key="${x.key}" value="${esc((v ?? []).join(", "))}" placeholder="none" style="min-width:0;width:100%;margin-top:4px" ${ro ? "disabled" : ""} oninput="policyTouched('${prefix}')">`;
+      return `${esc(x.label)} <select data-key="${x.key}" ${ro ? "disabled" : ""} onchange="policyTouched('${prefix}')">${x.options.map((o) => `<option value="${o.value}" ${o.value === v ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+    });
+    return `<tr><td style="white-space:nowrap"><strong>${g}</strong></td><td>${cells.join("; ")}</td></tr>`;
+  }).join("");
+  return `<table class="groups" id="${prefix}-form">${rows}</table>`;
+}
+function readPolicyForm(prefix) {
+  const out = {};
+  for (const el of document.querySelectorAll(`#${prefix}-form [data-key]`)) out[el.dataset.key] = el.value;
+  return out;
+}
+function policyPicker(prefix, templates, current, ro, extra = "") {
+  return `<select id="${prefix}-pick" ${ro ? "disabled" : ""} onchange="policyPicked('${prefix}', this.value)">${extra}${templates.map((t) => `<option value="tpl:${esc(t.name)}" ${current === `template:${t.name}` ? "selected" : ""}>template · ${esc(t.name)}</option>`).join("")}<option value="custom" ${current === "custom" || (current && !current.startsWith("template:") && !extra.includes("selected")) ? "selected" : ""}>custom</option></select>`;
+}
+const policyState = {};
+function policyPicked(prefix, value) {
+  const st = policyState[prefix];
+  if (!st) return;
+  const values = value.startsWith("tpl:") ? st.templates.find((t) => t.name === value.slice(4))?.values : value === "repo" ? st.repoValues : value === "default" ? st.defaults : readPolicyForm(prefix);
+  st.source = value.startsWith("tpl:") ? `template:${value.slice(4)}` : value === "repo" ? "repo default" : value === "default" ? "default" : "custom";
+  document.getElementById(`${prefix}-form`).outerHTML = policyForm(prefix, st.schema, values ?? st.defaults, false);
+}
+function policyTouched(prefix) {
+  const st = policyState[prefix]; if (!st) return;
+  st.source = "custom";
+  const pick = document.getElementById(`${prefix}-pick`); if (pick) pick.value = "custom";
+}
+async function saveTemplate(prefix) {
+  const name = await ask({ title: "Save as a template", text: "The policy as it is set here, under a name anyone can pick later.", input: "Template name", ok: "Save" });
+  if (!name) return;
+  try { await post("/api/policies", JSON.stringify({ name, ...readPolicyForm(prefix) })); } catch (e) { tell(e.message); }
+  lastKey = null; await load(); render();
+}
+function policySummary(schema, values) {
+  const parts = schema.filter((x) => x.control !== "fixed").map((x) => { const v = values[x.key] ?? x.default; const d = JSON.stringify(v) === JSON.stringify(x.default); if (d) return null; return x.control === "list" ? `${x.key.split(".")[1].replace("_", " ")}: ${v.join(", ")}` : `${x.key.split(".")[1]}: ${x.options.find((o) => o.value === v)?.label ?? v}`; }).filter(Boolean);
+  return parts.length ? parts.join(" · ") : "all defaults";
+}
+function policyCard(r, ro) {
+  const p = r.policy;
+  policyState.repo = { schema: r.policySchema, templates: r.templates, defaults: Object.fromEntries(r.policySchema.map((x) => [x.key, x.default])), repoValues: p.values, source: p.source };
+  return `<div class="card">
+    <div class="row"><h2 style="margin-right:auto">policy</h2><span class="muted small">${p.source.startsWith("template:") ? esc(p.source) : p.source}${p.edited ? ` · set by ${esc(p.edited.by)} ${when(p.edited.at)}` : ""}</span>${policyPicker("repo", r.templates, p.source, ro, `<option value="default" ${p.source === "default" ? "selected" : ""}>default</option>`)}</div>
+    <div class="muted small">The repo's base policy: the survey writes its observations against it, and a new deployment starts from it. Each deployment can pick another template or edit its own copy.</div>
+    ${policyForm("repo", r.policySchema, p.values, ro)}
+    ${p.surveyStale ? '<div class="note">The survey was written under a different policy. Re-run it if the change matters for what it observed; approval was dropped.</div>' : ""}
+    ${ro ? "" : `<div class="row"><button class="sm" onclick="savePolicy('${r.id}')">Save as repo policy</button><button class="sm" onclick="saveTemplate('repo')">Save as template…</button><span class="muted small">comma-separated lists; a change drops the survey approval</span></div>`}
+  </div>`;
+}
+async function savePolicy(id) {
+  editing = false;
+  const st = policyState.repo;
+  const body = st.source.startsWith("template:") ? { template: st.source.slice(9) } : readPolicyForm("repo");
+  await act(`/api/repos/${id}/policy`, JSON.stringify(body));
+}
+function survey(r) {
+  const s = r.surveyDoc, st = r.survey, ro = r.frozen || st.state === "running" || st.state === "queued";
+  const att = r.attempts.survey;
+  const counted = [...att].reverse().find((a) => a.mode === "count" && a.estimate)?.estimate;
+  const busy = st.state === "running" || st.state === "queued";
+  return `${repoHead(r, "survey")}
+  ${policyCard(r, ro)}
+  <div class="card">
+    <div class="row">${surveyTag(st)}<span class="muted">${s?.approval ? `approved by ${esc(s.approval.by)} ${when(s.approval.at)}${s.approval.note ? ` · “${esc(s.approval.note)}”` : ""} · ` : ""}${st.sha ? `sha <code>${st.sha}</code> · ` : ""}${s?.edits?.length ? `edited ${s.edits.length}× · ` : ""}repo policy: ${esc(r.policy.source)}${s ? ` · survey cost ${usd(st.cost)}` : ""}${counted ? ` · estimate ${Math.round(counted.tokens / 1000)}k tokens, ${usd(counted.input)} input` : ""}</span>
+      <span style="margin-left:auto"></span>
+      ${s && !s.approved && !ro ? `<input type="text" id="noteTop" placeholder="approval note"><button class="primary sm" onclick="act('/api/repos/${r.id}/approve', $('#noteTop').value, () => go('/repos/${r.id}'))">Approve</button>` : ""}
+      <button class="sm" onclick="act('/api/repos/${r.id}/survey/count')" ${busy ? "disabled" : ""} title="counts the tokens the survey would read; free">Estimate (free)</button>
+      <button class="${s ? "sm" : "primary"}" onclick="runSurvey('${r.id}', this)" ${ro ? "disabled" : ""} title="${s ? "replaces the current survey" : "one model call that reads samples of every file group; cents for most folders"}">${s ? "Re-run" : "Run survey"}</button></div>
+    ${busy ? `<div class="row">${r.progress.survey ? bar(r.progress.survey) : '<span class="muted small">queued</span>'}</div>` : ""}
+    ${s?.approved ? `<div class="muted small">Approved. ${r.scans ? "OCR and the token count" : "The token count"} run by themselves from here; the <a href="/repos/${r.id}">Deployments</a> tab shows the price when it is ready.</div>` : s && !ro ? '<div class="muted small">Read the notes, fix any fate, then approve. Approval starts OCR (if there are scans) and the token count by itself; nothing paid beyond that runs until you deploy.</div>' : ""}
+    ${s ? `<div class="row"><label class="muted">subjects <select id="subjects" ${ro ? "disabled" : ""}>${["one", "many", "unknown"].map((v) => `<option ${s.subjects === v ? "selected" : ""}>${v}</option>`).join("")}</select></label><span class="muted">surveyed under policy: ${esc(s.policy?.source ?? "")}</span></div>
+      <table class="groups"><tr><th>group</th><th>type</th><th>files</th><th>fate</th><th title="the survey expects identifiers in this group">expect PHI</th></tr>
+        ${s.groups.map((g) => { const inv = s.inventory.find((x) => x.glob === g.glob) || {}; return `<tr data-glob="${esc(g.glob)}"><td><code>${esc(g.glob)}</code></td><td class="muted">${inv.container ?? ""}</td><td class="muted">${inv.files ?? ""}</td><td><select class="fate" ${ro ? "disabled" : ""}>${["transform", "keep-working", "copy", "unknown"].map((v) => `<option ${g.fate === v ? "selected" : ""}>${v}</option>`).join("")}</select></td><td><input type="checkbox" class="phi" ${g.phi_expected ? "checked" : ""} ${ro ? "disabled" : ""}></td></tr>`; }).join("")}</table>
+      <textarea id="notes" rows="18" ${ro ? "readonly" : ""}>${esc(s.notes)}</textarea>
+      <div class="row">${ro ? "" : `<button onclick="saveSurvey('${r.id}')">Save edits</button>`}
+        ${s.approved ? "" : ro ? "" : `<input type="text" id="note" placeholder="approval note"><button class="primary" onclick="act('/api/repos/${r.id}/approve', $('#note').value, () => go('/repos/${r.id}'))">Approve</button>`}
+        <span class="muted small">${s.approved ? "An edit drops the approval." : "Read the notes, fix any fate, then approve. Nothing else paid runs on this repo before that."}</span></div>` : `<div class="muted">${att.length ? "No survey yet." : "Count first (free), then run the survey. It is one model call that sends samples of every file group to the survey model. Nothing is sent before you press Run survey."}</div>`}
+    ${logBox(r.logs.survey, `/api/repos/${r.id}/stream/survey`, st.state === "running")}
+  </div>`;
+}
+async function saveSurvey(id) {
+  const groups = [...document.querySelectorAll("tr[data-glob]")].map((tr) => ({ glob: tr.dataset.glob, fate: tr.querySelector(".fate").value, phi_expected: tr.querySelector(".phi").checked }));
+  editing = false;
+  await act(`/api/repos/${id}/edit`, JSON.stringify({ notes: $("#notes").value, groups, subjects: $("#subjects").value }));
+}
+function ocr(r) {
+  const st = r.ocr, busy = st.state === "running" || st.state === "queued";
+  const key = `${r.id}:ocr`;
+  if (st.state === "done" && !summaries[key] && !summaries[key + ":loading"]) { summaries[key + ":loading"] = true; api(`/api/repos/${r.id}/ocr/summary`).then((d) => { summaries[key] = d; delete summaries[key + ":loading"]; render(); }); }
+  const d = summaries[key];
+  return `${repoHead(r, "ocr")}
+  <div class="card">
+    <div class="row">${ocrTag(r)}<span class="muted">${st.state === "done" ? `${when(st.at)} · ${st.engine} · sha <code>${st.sha}</code>` : r.scans ? `${r.scans} scan files among the transform groups · local and free` : r.surveyDoc ? "no scans among the transform groups, nothing to OCR" : "needs a survey first"}</span>
+      <span style="margin-left:auto"></span>${r.scans ? `<button class="sm ${st.state === "done" ? "" : "primary"}" onclick="runOcr('${r.id}', this)" ${busy || r.frozen || !r.surveyDoc ? "disabled" : ""}>${st.state === "done" ? "Re-run" : "Run OCR"}</button>` : ""}</div>
+    ${busy ? `<div class="row">${r.progress.ocr ? bar(r.progress.ocr) : '<span class="muted small">queued</span>'}</div>` : ""}
+    ${d?.pages?.length ? (() => { const files = new Map(); for (const pg of d.pages) { const f = files.get(pg.file) ?? { file: pg.file, pages: 0, lines: 0 }; f.pages++; f.lines += pg.lines; files.set(pg.file, f); } return `<table class="groups"><tr><th>file</th><th>pages</th><th>OCR lines</th></tr>${[...files.values()].map((f) => `<tr><td><a href="/repos/${r.id}/files/${encodeURI(f.file)}"><code>${esc(f.file)}</code></a></td><td>${f.pages}</td><td class="muted">${f.lines}</td></tr>`).join("")}</table><div class="muted small">Open a file to see its pages with the OCR lines; pages load one file at a time.</div>`; })() : ""}
+    ${logBox(r.logs.ocr, `/api/repos/${r.id}/stream/ocr`, st.state === "running")}
+  </div>`;
+}
+let logStream = null;
+function logBox(text, streamUrl, running) {
+  const id = "log" + streamUrl.replace(/\W+/g, "-");
+  if (running) queueMicrotask(() => ensureLogStream(streamUrl, id)); else if (logStream && logStream.url === streamUrl) { logStream.es.close(); logStream = null; }
+  return `<details ${running || !text ? "open" : ""}><summary class="muted small">log</summary><pre id="${id}" class="stream">${ansi(text)}</pre></details>`;
+}
+function ensureLogStream(url, preId) {
+  if (logStream && logStream.url === url) { const pre = document.getElementById(preId); if (pre && logStream.text) { pre.innerHTML = ansi(logStream.text); pre.scrollTop = pre.scrollHeight; } return; }
+  if (logStream) logStream.es.close();
+  const es = new EventSource(url);
+  logStream = { url, es, text: "" };
+  es.addEventListener("reset", () => { logStream.text = ""; });
+  es.onmessage = (e) => { const pre = document.getElementById(preId); if (!pre) { es.close(); if (logStream?.es === es) logStream = null; return; } logStream.text += JSON.parse(e.data); pre.innerHTML = ansi(logStream.text); pre.scrollTop = pre.scrollHeight; };
+  es.addEventListener("state", (e) => { if (!JSON.parse(e.data).running) { es.close(); if (logStream?.es === es) logStream = null; } });
+}
+
+const flattenFiles = (nodes, out = []) => { for (const n of nodes) n.dir ? flattenFiles(n.children, out) : out.push(n); return out; };
+function fileRow(n, depth, base, active, meta, flat) {
+  const m = meta.get(n.path);
+  const nums = m ? `${m.occ ? `<span title="values located">${m.occ}</span>` : ""}${m.changes ? `<span title="changes written"> → ${m.changes}</span>` : ""}` : n.bytes >= 1024 ? Math.round(n.bytes / 1024) + "K" : n.bytes + "B";
+  return `<a class="node file ${m?.hit ? "hit" : ""} ${m?.flagged ? "flag" : ""} ${active === n.path ? "active" : ""}" style="padding-left:${6 + depth * 14}px" href="${base}/files/${encodeURI(n.path)}" title="${esc(n.path)}"><span class="nums">${nums}</span>${esc(flat ? n.path : n.name)}</a>`;
+}
+function renderTree(id, nodes, depth, base, active, meta) {
+  return nodes.map((n) => {
+    const key = `${id}:${n.path}`;
+    if (n.dir) return `<div class="node dir" style="padding-left:${6 + depth * 14}px" onclick="openDirs.has('${key}') ? openDirs.delete('${key}') : openDirs.add('${key}'); render()">${openDirs.has(key) ? "▾" : "▸"} ${esc(n.name)} <span class="t muted">${n.children.length}</span></div>${openDirs.has(key) ? renderTree(id, n.children, depth + 1, base, active, meta) : ""}`;
+    return fileRow(n, depth, base, active, meta, false);
+  }).join("");
+}
+function treeBox(id, base, active, meta, withChips = false) {
+  const nodes = trees[id];
+  if (!nodes) return '<div class="card" style="padding:8px"><span class="muted">loading…</span></div>';
+  if (active) { const parts = active.split("/"); for (let i = 1; i < parts.length; i++) openDirs.add(`${id}:${parts.slice(0, i).join("/")}`); }
+  const all = flattenFiles(nodes), q = treeFilter.trim().toLowerCase();
+  const only = (n) => { const m = meta.get(n.path); return treeOnly === "changed" ? (m?.changes ?? 0) > 0 : treeOnly === "flagged" ? Boolean(m?.flagged) : treeOnly === "findings" ? Boolean(m?.hit) : true; };
+  const shown = q || treeOnly ? all.filter((n) => (!q || n.path.toLowerCase().includes(q)) && only(n)) : null;
+  const idx = all.findIndex((n) => n.path === active);
+  const link = (n, label) => `<a class="small" href="${base}/files/${encodeURI(n.path)}" title="${esc(n.path)}">${label}</a>`;
+  const nav = active ? `<span class="muted small" style="margin-right:auto">${idx + 1} of ${all.length}</span>${idx > 0 ? link(all[idx - 1], "‹ prev") : ""}${idx >= 0 && idx < all.length - 1 ? link(all[idx + 1], "next ›") : ""}` : `<span class="muted small">${all.length} files</span>`;
+  const chips = withChips ? `<span class="seg">${[["", "all"], ["changed", "changed"], ["flagged", "flagged"], ["findings", "findings"]].map(([v, l]) => `<a href="#" class="${(treeOnly ?? "") === v ? "on" : ""}" onclick="event.preventDefault(); treeOnly = ${v ? `'${v}'` : "null"}; render()">${l}</a>`).join("")}</span>` : "";
+  const body = shown ? (shown.length ? shown.map((n) => fileRow(n, 0, base, active, meta, true)).join("") : '<div class="muted small" style="padding:6px">no files match</div>') : renderTree(id, nodes, 0, base, active, meta);
+  return `<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0"><input type="text" id="treeFilter" placeholder="filter files" value="${esc(treeFilter)}" oninput="treeFilter = this.value; render()" style="min-width:0;width:100%;box-sizing:border-box">${chips}<div class="row" style="gap:8px">${nav}</div><div class="tree">${body}</div></div>`;
+}
+function fileMetaFor(r, d) {
+  const key = `${r.id}:${d.n}`, meta = new Map();
+  const want = (k) => { const s = d.stages.find((x) => x.key === k); if (!s || !(s.state === "done" || s.state === "copied")) return null; const sk = `${key}:${k}`; if (!summaries[sk] && !summaries[sk + ":loading"]) { summaries[sk + ":loading"] = true; api(`/api/repos/${r.id}/deployments/${d.n}/${k}/summary`).then((x) => { summaries[sk] = x; delete summaries[sk + ":loading"]; render(); }); } return summaries[sk] ?? null; };
+  const get = (p) => { let m = meta.get(p); if (!m) { m = { occ: 0, changes: 0, flagged: false, hit: false }; meta.set(p, m); } return m; };
+  for (const f of want("locate")?.files ?? []) get(f.file).occ = f.count;
+  const wr = want("write");
+  for (const f of wr?.summary?.files ?? []) get(f.file).changes = f.changes;
+  for (const f of wr?.flags ?? []) if (f.file) get(f.file).flagged = true;
+  for (const f of want("verify")?.findings ?? []) if (f.file) get(f.file).hit = true;
+  return meta;
+}
+function markup(text, occurrences) {
+  const byLine = {};
+  for (const o of occurrences) (byLine[o.line] ??= []).push(o);
+  return text.split("\n").map((line, i) => {
+    const occ = (byLine[i] ?? []).sort((a, b) => b.at - a.at);
+    let html = "", end = line.length;
+    for (const o of occ) {
+      if (o.at + o.text.length > end) continue;
+      html = `<mark class="${o.type}" title="${esc(o.type + (o.part ? "/" + o.part : "") + (o.note ? " · " + o.note : ""))}">${esc(line.slice(o.at, o.at + o.text.length))}</mark>${esc(line.slice(o.at + o.text.length, end))}${html}`;
+      end = o.at;
+    }
+    html = esc(line.slice(0, end)) + html;
+    return `<div class="ln"><span class="no">${i}</span><span class="tx">${html}</span></div>`;
+  }).join("");
+}
+function fileCard(f, hasDep) {
+  if (!f) return '<div class="card muted">loading…</div>';
+  if (f.error) return `<div class="card">${esc(f.error)}</div>`;
+  const hasAfter = hasDep && (Boolean(f.output) || Boolean(f.pages?.some((pg) => pg.outImage)));
+  const mode = hasAfter ? side : "before";
+  const lines = f.text === null ? null : markup(f.text, f.occurrences);
+  const textFindings = (f.findings ?? []).filter((x) => x.line !== undefined && x.at !== undefined && x.text).map((x) => ({ line: x.line, at: x.at, text: x.text, type: "finding", part: null, note: `${x.check}: ${x.why}` }));
+  const afterLines = f.output ? markup(f.output.text, [...f.output.occurrences, ...textFindings]) : null;
+  const boxes = (pg, occs, cls) => occs.flatMap((o) => (o.boxes ?? []).map((b) => `<div class="box ${cls ?? o.type}" data-label="${esc(cls ? `${o.check}: ${o.why}` : o.type + (o.part ? "/" + o.part : ""))}" style="left:${(100 * b[0]) / pg.width}%;top:${(100 * b[1]) / pg.height}%;width:${(100 * b[2]) / pg.width}%;height:${(100 * b[3]) / pg.height}%"></div>`)).join("");
+  const pageBefore = (pg) => `<div class="pageview"><img src="${pg.image}" width="${pg.width}" height="${pg.height}">${boxes(pg, pg.occurrences)}</div>`;
+  const pageAfter = (pg) => pg.outImage ? `<div class="pageview"><img src="${pg.outImage}" width="${pg.width}" height="${pg.height}">${boxes(pg, (f.findings ?? []).filter((x) => x.page === pg.page), "finding")}</div>` : `<div class="muted">not written</div>`;
+  const findingList = (f.findings ?? []).length ? `<div class="frozen"><strong>${f.findings.length} finding${f.findings.length === 1 ? "" : "s"} in this file</strong><pre>${f.findings.map((x) => `${x.check} (${x.by})${x.line !== undefined ? ` line ${x.line}` : x.page ? ` page ${x.page}` : ""}${x.text ? ` ${esc(JSON.stringify(x.text))}` : ""}: ${esc(x.why)}`).join("\n")}</pre></div>` : "";
+  const counts = f.occurrences.reduce((a, o) => ((a[o.type] = (a[o.type] ?? 0) + 1), a), {});
+  return `<div class="card">
+    <div class="row"><strong>${esc(f.path)}</strong><span class="muted">${f.container} · ${f.bytes} bytes</span>
+      ${hasDep ? f.located ? `<span class="tag ok">${f.occurrences.length} occurrences${Object.keys(counts).length ? ": " + Object.entries(counts).map(([t, n]) => `${t} ${n}`).join(", ") : ""}</span>` : `<span class="muted small">locate not run</span>` : `<span class="muted small">as uploaded</span>`}
+      ${hasAfter ? `<span class="seg" style="margin-left:auto">${["before", "after", "both"].map((m) => `<button class="sm ${mode === m ? "on" : ""}" onclick="side='${m}'; render()">${m}</button>`).join("")}</span>` : ""}</div>
+    ${findingList}
+    ${f.pages ? f.pages.map((pg) => `<div class="muted small" style="margin-top:8px">page ${pg.page} · ${pg.lines} OCR lines${hasDep ? ` · ${pg.occurrences.length} occurrences` : ""}</div>
+      ${mode === "both" ? `<div class="cols"><div><div class="side">before</div>${pageBefore(pg)}</div><div><div class="side">after</div>${pageAfter(pg)}</div></div>` : mode === "after" ? pageAfter(pg) : pageBefore(pg)}`).join("")
+      : lines === null ? `<div class="muted">${f.container === "scan" ? "scan: run OCR to see its pages here" : "binary file"}</div>`
+      : mode === "both" ? `<div class="cols"><div><div class="side">before</div><div class="code">${lines}</div></div><div><div class="side">after</div><div class="code">${afterLines}</div></div></div>` : mode === "after" ? `<div class="code">${afterLines}</div>` : `<div class="code">${lines}</div>`}
+  </div>`;
+}
+function files(r) {
+  const base = `/repos/${r.id}`;
+  return `${repoHead(r, "files")}
+  <div class="viewer">${treeBox(r.id, base, route.file, new Map())}
+  ${route.file ? fileCard(fileData, false) : '<div class="card muted">Pick a file. This is the upload as it came in; the after view lives on a deployment.</div>'}</div>`;
+}
+
+const HELP = {
+  locate: "The model reads every line of every text file marked transform and returns the exact place of each identifying value: file, line, the text as written, which occurrence on the line, its type, and for a name whether it is a first, middle or last name. For scans it reads each page image with its OCR words. Nothing is replaced yet.",
+  resolve: "Reads the dates. The model gives every distinct date text its calendar day and a format that writes that day back character for character, in batches; code checks each one and flags what does not render back. Names, ids, places and organisations pass through untouched.",
+  map: "One fake per value, by code, no model: the same real text always gets the same fake of the same kind, and ids keep their format. Dates move by one offset in whole weeks from the secret.",
+  write: "Local and free. Text files get each replacement spliced in at its address; scans are repainted from the OCR page images (white patch, fake text, black bar over signatures); other files copied as is. Every change goes to a replayable log, and the folder is zipped.",
+  verify: "Code: replaying the log restores every text file byte for byte, every real value is searched in the output (repainted pages OCR'd again), no fake equals a real, keep-working files identical. Adversary: a different model reads the output as an attacker. Judge: every replacement reviewed before/after, plus sampled whole files.",
+};
+function deploymentView(r, d) {
+  if (!d) return `${repoHead(r, "")}<div class="card muted">loading…</div>`;
+  if (d.error) return `${repoHead(r, "")}<div class="card">${esc(d.error)}</div>`;
+  const key = `${r.id}:${d.n}`;
+  const PIPE = ["locate", "resolve", "map", "write", "verify"];
+  const pick = d.stages.find((s) => s.state === "running") ?? d.stages.find((s) => s.state === "failed") ?? [...d.stages].reverse().find((s) => s.state === "done" || s.state === "copied") ?? d.stages[0];
+  const cur = d.stages.find((s) => s.key === sel[key]) ?? pick;
+  const switcher = `<span class="seg">${r.deploymentList.map((x) => `<a href="/repos/${r.id}/deployments/${x.n}" class="${x.n === d.n ? "on" : ""}" title="${x.state}${x.findings !== null ? ` · ${x.findings} findings` : ""}">#${x.n}</a>`).join("")}</span>`;
+  const sd = (s) => {
+    const c = s.counts;
+    if (s.state === "running") return "running";
+    if (s.state === "failed") return `failed · exit ${s.exit}`;
+    if (s.state === "pending") return s.key === "verify" && d.verify?.requested ? "queued" : s.key === "verify" && d.state === "done" ? "on demand" : d.state === "queued" ? "queued" : d.state === "stopped" ? "stopped" : "waiting";
+    const cost = s.cost ? ` · ${usd(s.cost)}` : "";
+    if (s.key === "locate") return `${c.occurrences} occurrences${c.unresolved ? ` · <span class="bad" title="located items with no place to paint or splice; see unresolved.jsonl">${c.unresolved} unresolved</span>` : ""}${c.unplacedPages ? ` · <span class="bad" title="pages where values were located and none could be placed; they ship untouched. See locate/flags.jsonl">${c.unplacedPages} page${c.unplacedPages === 1 ? "" : "s"} unplaced</span>` : ""} · ${dur(s.started, s.ended)}${cost}`;
+    if (s.key === "resolve") return `${c.dates} date texts${c.unparsed ? ` · ${c.unparsed} not parsed` : ""}${c.flags ? ` · ${c.flags} flags` : ""} · ${dur(s.started, s.ended)}${cost}`;
+    if (s.key === "map") return `${c.values} fakes · ${c.dates} date texts · ${c.offset}${c.flags ? ` · ${c.flags} flags` : ""}${cost}`;
+    if (s.key === "write") return c.changes !== undefined ? `${c.changes} changes · ${c.rewritten} text · ${c.painted} scans · ${c.copied} copied` : "done";
+    return c.verdict ? `${c.findings ? `${c.findings} findings` : "pass"} · ${c.checks} checks${cost}` : "done";
+  };
+  const filesMode = route.files || Boolean(route.file), fbase = `/repos/${r.id}/deployments/${d.n}`;
+  const strip = `<div class="pipe">${d.stages.map((s, i) => `<div class="step ${s.state === "done" && s.key === "verify" && s.counts.findings ? "findings" : s.state} ${s === cur && !filesMode ? "active" : ""}" onclick="sel['${key}']='${s.key}'; ${filesMode ? `go('${fbase}')` : "render()"}"><div class="sh"><span class="num">${i + 1}</span><span class="lbl">${s.key}</span>${s.state === "copied" ? '<span class="muted small" style="margin-left:auto">copied</span>' : ""}${(s.state === "done" || s.state === "copied") && d.state !== "running" && d.state !== "queued" ? `<span class="redo" style="${s.state === "copied" ? "" : "margin-left:auto"}" data-stage="${s.key}" onclick="event.stopPropagation(); openDeploy('${r.id}', { deployment: ${d.n}, stage: '${s.key}' })">↻</span>` : ""}</div><div class="sd">${sd(s)}</div>${s.state === "running" && s.progress ? `<div class="row">${bar(s.progress)}</div>` : ""}</div>`).join("")}</div>`;
+  const head = `<div class="card"><div class="row">${switcher}<strong style="font-size:17px">deployment ${d.n}</strong><span class="muted">started ${when(d.started)} by ${esc(d.by)}${d.ended ? ` · ${dur(d.started, d.ended)}` : d.state === "running" ? ` · ${dur(d.started, new Date().toISOString())} so far` : ""}${d.cost ? ` · ${usd(d.cost)}${d.state === "running" ? " so far" : ""}` : ""}</span>
+    <span style="margin-left:auto">${pinned(d)} <span class="pinned">· ${d.pinned.engine}</span></span>
+    ${d.policy ? `<span class="tag q" title="${esc(policySummary(r.policySchema, d.policy.values))}">policy: ${esc(d.policy.source)}</span>` : ""}
+    ${d.state === "running" || d.state === "queued" ? `<button class="sm danger" onclick="stopDep('${r.id}', ${d.n}, ${d.verify?.requested || d.stage === "verify" ? "true" : "false"}, this)">Stop</button>` : ""}</div>
+    ${d.from ? `<div class="muted small">${d.from.stages.join(", ")} copied from deployment #${d.from.deployment} (${usd(d.from.cost)} already paid there).</div>` : ""}
+    ${d.stopped ? `<div class="note">Stopped by ${esc(d.stopped.by)} ${when(d.stopped.at)}${d.stopped.stage ? ` during ${d.stopped.stage}` : ""}.</div>` : ""}
+    ${d.state === "queued" ? `<div class="note">Queued${d.queue ? `, position ${d.queue}` : ""}. This machine runs ${state.max} stages at a time; see <a href="/queue">queue</a>.</div>` : ""}
+    ${strip}</div>`;
+  const skey = `${key}:${cur.key}`;
+  if ((cur.state === "done" || cur.state === "copied") && !summaries[skey] && !summaries[skey + ":loading"]) { summaries[skey + ":loading"] = true; api(`/api/repos/${r.id}/deployments/${d.n}/${cur.key}/summary`).then((x) => { summaries[skey] = x; delete summaries[skey + ":loading"]; render(); }); }
+  const zip = d.artifacts.find((a) => a.path === "write/out.zip");
+  const download = zip ? `<a class="btn" href="${zip.url}" download style="margin-left:auto;align-self:center" title="the de-identified folder, same structure as the upload, with OBLIVIATE-SUMMARY.md at its root">Download output · ${zip.bytes >= 1048576 ? (zip.bytes / 1048576).toFixed(zip.bytes >= 10485760 ? 0 : 1) + " MB" : Math.max(1, Math.round(zip.bytes / 1024)) + " KB"}</a>` : "";
+  const tabs = d.stages[0].state === "pending" ? "" : `<div class="tabs" style="margin:0 0 10px"><a href="${fbase}" class="${filesMode ? "" : "on"}">Log</a><a href="${fbase}/files" class="${filesMode ? "on" : ""}">Files<span class="cnt">${r.files}</span></a>${download}</div>`;
+  if (filesMode) {
+    const meta = fileMetaFor(r, d);
+    const viewer = `<div class="viewer">${treeBox(r.id, fbase, route.file, meta, true)}${route.file ? fileCard(fileData, true) : `<div class="card muted">Pick a file to see it before and after.${meta.size ? " Next to each file: values located → changes written; a red dot marks findings, an amber one flags." : ""}</div>`}</div>`;
+    return head + tabs + viewer;
+  }
+  const panel = stagePanel(r, d, cur, summaries[skey]);
+  return head + tabs + panel;
+}
+function stagePanel(r, d, s, data) {
+  const k = s.key, id = r.id, n = d.n, base = `/api/repos/${id}/deployments/${n}`;
+  const log = logBox(s.log, `${base}/stream/${k}`, s.state === "running");
+  const help = `<details><summary class="muted small">what ${k} does</summary><div class="muted small">${HELP[k]}</div></details>`;
+  if (s.state === "running") return `<div class="card"><div class="row"><h2 style="margin-right:auto">${k} · running</h2>${s.progress ? bar(s.progress) : ""}</div>${log}${help}</div>`;
+  if (s.state === "failed") return `<div class="card"><div class="row"><h2 style="margin-right:auto">${k} · failed</h2><span class="tag bad">exit ${s.exit}</span><button class="primary sm" onclick="openDeploy('${id}', { deployment: ${n}, stage: '${k}' })">Retry from ${k}</button></div>${log}<div class="muted small">Retry starts a new deployment and copies the finished stages from this one, so only ${k} onward is paid again.</div>${help}</div>`;
+  if (s.state === "pending" && k === "verify" && d.verify?.requested) return `<div class="card"><div class="row"><h2 style="margin-right:auto">verify · queued</h2><span class="muted small">requested by ${esc(d.verify.requested.by)} ${when(d.verify.requested.at)}${d.queue ? ` · position ${d.queue}` : ""}</span></div>${help}</div>`;
+  if (s.state === "pending" && k === "verify" && d.state === "done") return `<div class="card"><div class="row"><h2 style="margin-right:auto">verify · on demand</h2><button class="primary sm" onclick="act('${base}/verify')">Run verify</button></div><div class="muted small">Reads the whole output back: code checks, an adversary over every file and page, a judge over every replacement. About 15 min for 300 pages on one machine, most of it re-reading the repainted pages${r.estimate?.last?.verify ? `; the last run cost ${usd(r.estimate.last.verify)}` : ""}.</div>${help}</div>`;
+  if (s.state === "pending") return `<div class="card"><div class="row"><h2>${k}</h2><span class="muted">${d.state === "queued" ? "waits for a slot" : d.state === "stopped" ? "not run" : "waits for the stage before it"}</span></div>${help}</div>`;
+  const where = (x) => `${esc(x.file)}${x.line !== undefined ? ":" + x.line : x.page ? " p" + x.page : ""}`;
+  const art = d.artifacts.filter((a) => a.stage === k && a.path !== "write/out.zip").map((a) => `<a href="${a.url}" class="small" download>${esc(a.label)} (${a.bytes >= 1048576 ? (a.bytes / 1048576).toFixed(1) + " MB" : Math.round(a.bytes / 1024) + " KB"})</a>`).join(" · ");
+  const copied = s.state === "copied" ? `<span class="tag q">copied from #${d.from.deployment}</span>` : "";
+  let body = data ? "" : '<div class="muted small">loading…</div>';
+  if (data && k === "locate") body = `${data.byType ? `<div class="muted small">${Object.entries(data.byType).map(([t, c]) => `${t} ${c}`).join(" · ")}</div>` : ""}
+    ${data.files?.length ? `<div class="muted small">${data.files.length} file${data.files.length === 1 ? "" : "s"} carry occurrences · <a href="/repos/${id}/deployments/${n}/files" onclick="treeOnly = null">open files</a></div>` : ""}
+    ${data.unresolvedTotal ? `<div class="frozen">${data.unresolvedTotal} items could not be resolved to a place:<pre>${esc(data.unresolved.map((u) => `${u.file}${u.line !== null ? ":" + u.line : u.page ? " p" + u.page : ""}  ${u.type}  ${JSON.stringify(u.text)}`).join("\n"))}</pre></div>` : ""}`;
+  if (data && k === "resolve") {
+    const flagLine = (f) => f.kind === "unparsed-date" ? `date not parsed: ${esc(JSON.stringify(f.text))} ×${f.n}${f.why ? ": " + esc(f.why) : ""}` : `${f.kind}: ${esc(JSON.stringify(f))}`;
+    body = `<div class="muted small">${data.dates ? `${data.dates.parsed} date texts parsed, covering ${data.dates.occurrences} occurrences${data.dates.unparsed.length ? ` · ${data.dates.unparsed.length} not parsed: left as they are, or blanked on a scan when it is a day nobody could read` : ""}` : ""}</div>
+      ${data.flags?.length ? `<div class="frozen"><strong>${data.flags.length} for your eyes</strong>: model decisions and what code rejected<pre>${data.flags.map(flagLine).join("\n")}</pre></div>` : ""}`;
+  }
+  if (data && k === "map") {
+    const m = data.map;
+    const byType = m ? m.values.reduce((acc, v) => ((acc[v.type] = (acc[v.type] ?? 0) + 1), acc), {}) : {};
+    const flagLine = (f) => f.kind === "collision" || f.kind === "shared-fake" ? `${f.kind}: ${esc(JSON.stringify(f.text))} → ${esc(JSON.stringify(f.fake))}: ${esc(f.why)}` : f.kind === "unmapped" ? `no replacement for ${f.type} ${esc(JSON.stringify(f.text))} in ${esc(f.file)}: ${esc(f.why)}` : esc(JSON.stringify(f));
+    const modelVals = m ? m.values.filter((v) => v.type !== "id") : [], idVals = m ? m.values.filter((v) => v.type === "id") : [];
+    body = `<div class="muted small">${Object.entries(byType).map(([t, c]) => `${t} ${c}`).join(" · ")} · dates shifted ${moved(m)}</div>
+      ${data.flags?.length ? `<div class="frozen"><strong>${data.flags.length} flags</strong><pre>${data.flags.map(flagLine).join("\n")}</pre></div>` : ""}
+      ${modelVals.length ? `<table class="groups"><tr><th>type</th><th>real</th><th>fake</th><th>occ.</th></tr>${modelVals.map((v) => `<tr><td class="muted">${v.type}${v.part ? "/" + v.part : ""}</td><td>${esc(v.text)}${v.variant_of ? ` <span class="tag">variant of ${esc(v.variant_of)}</span>` : ""}</td><td><mark class="${v.type}">${esc(v.fake)}</mark></td><td class="muted">${v.n}</td></tr>`).join("")}</table>` : ""}
+      ${idVals.length ? `<details><summary class="muted">${idVals.length} ids</summary><table class="groups"><tr><th>real</th><th>fake</th><th>occ.</th></tr>${idVals.slice(0, 100).map((v) => `<tr><td>${esc(v.text)}</td><td><mark class="id">${esc(v.fake)}</mark></td><td class="muted">${v.n}</td></tr>`).join("")}</table>${idVals.length > 100 ? `<div class="muted">showing 100 of ${idVals.length}</div>` : ""}</details>` : ""}
+      ${m?.dates?.length ? `<details><summary class="muted">${m.dates.length} date texts, each moved ${moved(m)}</summary><table class="groups"><tr><th>real</th><th>day</th><th>fake</th><th>occ.</th></tr>${m.dates.slice(0, 60).map((v) => `<tr><td>${esc(v.text)}</td><td class="muted">${v.day}</td><td><mark class="date">${esc(v.new)}</mark></td><td class="muted">${v.n}</td></tr>`).join("")}</table>${m.dates.length > 60 ? `<div class="muted">showing 60 of ${m.dates.length}</div>` : ""}</details>` : ""}`;
+  }
+  if (data && k === "write") {
+    const sm = data.summary, c = sm?.counts;
+    const flagLine = (f) => `${f.kind}: ${esc(f.file)}${f.line !== undefined ? ":" + f.line : f.page ? " p" + f.page : ""}${f.type ? " " + f.type : ""}${f.text ? " " + esc(JSON.stringify(f.text)) : ""}: ${esc(f.why)}`;
+    body = `${c ? `<div class="muted small">${c.rewritten} text files rewritten · ${c.painted} scans repainted (${c.boxes} boxes) · ${c.copied} copied as is${c.binary ? ` · ${c.binary} binary left out` : ""}</div>` : ""}
+      ${(() => { const all = data.flags ?? [], warn = all.filter((f) => f.kind !== "overlap"), over = all.filter((f) => f.kind === "overlap"); return `${warn.length ? `<div class="frozen"><strong>${warn.length} value${warn.length === 1 ? "" : "s"} left in place or file${warn.length === 1 ? "" : "s"} left out</strong><pre>${warn.map(flagLine).join("\n")}</pre></div>` : ""}${over.length ? `<details><summary class="muted small">${over.length} overlap${over.length === 1 ? "" : "s"}: a shorter item inside a longer replacement, the longer one applied (expected)</summary><pre class="muted small">${over.map(flagLine).join("\n")}</pre></details>` : ""}`; })()}
+      ${sm?.files?.length ? `<div class="muted small">${sm.files.filter((f) => f.changes).length} of ${sm.files.length} files changed · <a href="/repos/${id}/deployments/${n}/files" onclick="treeOnly = 'changed'">open files</a>${(data.flags ?? []).some((f) => f.kind !== "overlap" && f.file) ? ` · <a href="/repos/${id}/deployments/${n}/files" onclick="treeOnly = 'flagged'">flagged only</a>` : ""}</div>` : ""}`;
+  }
+  if (data && k === "verify") {
+    const c = data.checks;
+    const byCheck = data.findings.reduce((m, x) => ((m[x.check] ??= []).push(x), m), {});
+    body = `${c ? `<div class="row"><span class="verdict ${c.verdict}">${c.verdict === "pass" ? "pass: no findings" : `${data.findings.length} findings`}</span><span class="muted small">seed ${c.seed} · sample ${c.sample ?? ""}%</span></div>
+      <table class="groups"><tr><th>check</th><th>by</th><th>what</th><th>findings</th></tr>${c.checks.map((kk) => `<tr><td><code>${kk.name}</code></td><td class="muted">${esc(kk.by)}</td><td class="muted">${esc(kk.detail)}</td><td class="${kk.findings ? "verdict findings" : "muted"}">${kk.findings || "–"}</td></tr>`).join("")}</table>` : ""}
+      ${Object.entries(byCheck).map(([check, xs]) => `<details open><summary><strong>${check}</strong> <span class="muted">${xs.length}</span></summary><table class="groups"><tr><th>where</th><th>text</th><th>kind</th><th>why</th></tr>${xs.slice(0, 200).map((x) => `<tr><td>${x.file && x.file !== "map" ? `<a href="/repos/${id}/deployments/${n}/files/${encodeURI(x.file)}">${where(x)}</a>` : where(x)}</td><td>${x.text ? `<mark class="finding">${esc(x.text)}</mark>` : ""}</td><td class="muted">${esc(x.kind ?? "")}</td><td class="muted">${esc(x.why)}</td></tr>`).join("")}</table>${xs.length > 200 ? `<div class="muted">showing 200 of ${xs.length}</div>` : ""}</details>`).join("")}`;
+  }
+  return `<div class="card"><div class="row"><h2>${k}</h2>${copied}<span class="muted small">${s.ended ? `${when(s.ended)} · ${dur(s.started, s.ended)}` : ""}${s.cost ? ` · ${usd(s.cost)}` : ""}</span><span class="muted small" style="margin-left:auto">${art}</span></div>${body}${log}${help}</div>`;
+}
+
+function queue() {
+  const s = state;
+  if (!s) return '<div class="card muted">loading…</div>';
+  const link = (x) => `<a href="/repos/${x.repo}${x.dep ? `/deployments/${x.dep}` : ""}">${esc(x.name)}${x.dep ? ` #${x.dep}` : ""}</a>`;
+  return `<div class="card"><div class="row"><h2 style="margin-right:auto">running</h2><span class="muted small">cap ${s.max} stages at once</span></div>
+    ${s.running.length ? `<table><thead><tr><th>repo</th><th>job</th><th>by</th><th>since</th><th>progress</th></tr></thead><tbody>${s.running.map((x) => `<tr><td>${link(x)}</td><td>${x.job}${x.mode === "count" ? " count" : ""}</td><td>${esc(x.by)}</td><td>${when(x.started)}</td><td>${x.progress ? `<div class="row">${bar(x.progress)}</div>` : ""}</td></tr>`).join("")}</tbody></table>` : '<div class="muted">Nothing running.</div>'}</div>
+  <div class="card"><h2>queued</h2>${s.queued.length ? `<table><thead><tr><th>#</th><th>repo</th><th>next</th><th>since</th></tr></thead><tbody>${s.queued.map((x, i) => `<tr><td>${i + 1}</td><td>${link(x)}</td><td>${x.job}</td><td>${when(x.at)}</td></tr>`).join("")}</tbody></table>` : '<div class="muted">Nothing waiting.</div>'}
+    <div class="muted small">A queued deployment is a folder whose next stage has not started; oldest first. Nothing else is stored.</div></div>`;
+}
+
+function render() {
+  renderHeader();
+  const r = route;
+  let html;
+  if (r.view === "home") html = home();
+  else if (r.view === "queue") html = queue();
+  else if (r.view === "404") html = `<div class="card">Nothing at ${esc(r.path)}. <a href="/">Home</a>.</div>`;
+  else {
+    const rd = repoData[r.id];
+    if (!rd) html = '<div class="card muted">loading…</div>';
+    else if (rd.error) html = `<div class="card">${esc(rd.error)} <a href="/">Home</a>.</div>`;
+    else if (r.view === "repo") html = deployments(rd);
+    else if (r.view === "survey") html = survey(rd);
+    else if (r.view === "ocr") html = ocr(rd);
+    else if (r.view === "files") html = files(rd);
+    else html = deploymentView(rd, depData[`${r.id}:${r.n}`]);
+  }
+  const scrolls = [...document.querySelectorAll("#app textarea, #app .code, #app pre")].map((el) => [el.id || el.className, el.scrollTop]);
+  const opened = new Map([...document.querySelectorAll("#app details")].map((d, i) => [(d.querySelector("summary")?.textContent ?? "") + "#" + i, d.open]));
+  const focused = document.activeElement?.closest?.("#app") && document.activeElement.id ? { id: document.activeElement.id, pos: document.activeElement.selectionStart } : null;
+  $("#app").innerHTML = html;
+  if (focused) { const el = document.getElementById(focused.id); if (el) { el.focus(); if (focused.pos !== null && focused.pos !== undefined) { try { el.setSelectionRange(focused.pos, focused.pos); } catch {} } } }
+  document.querySelectorAll("#app details").forEach((d, i) => { const k = (d.querySelector("summary")?.textContent ?? "") + "#" + i; if (opened.has(k)) d.open = opened.get(k); });
+  if (r.file && fileKey && scrolledTo !== fileKey) { scrolledTo = fileKey; const v = document.querySelector("#app .viewer"); if (v && v.getBoundingClientRect().top < 0) v.scrollIntoView({ block: "start" }); }
+  if (deployDialog && $("#modal").classList.contains("open") && repoData[deployDialog.id]) openDeploy(deployDialog.id, deployDialog.from);
+  for (const [k, top] of scrolls) { if (!k || !top) continue; const el = document.getElementById(k) || document.querySelector(`#app .${k.split(" ")[0]}`); if (el) el.scrollTop = top; }
+}
+function renderIfChanged() {
+  const r = route;
+  const key = JSON.stringify([r, state?.running, state?.queued, state?.recent?.length, repos?.map((x) => [x.id, x.survey.state, x.ocr.state, x.deployments, x.last?.state, x.last?.stage, x.cost]), r.id && repoData[r.id] && [repoData[r.id].survey, repoData[r.id].ocr, repoData[r.id].frozen, repoData[r.id].estimate, repoData[r.id].deploymentList?.map((d) => [d.state, d.stage, d.cost]), repoData[r.id].logs, repoData[r.id].progress], r.n && depData[`${r.id}:${r.n}`]?.stages?.map((s) => [s.state, s.cost, s.progress, s.log?.length]), fileData && fileKey]);
+  if (key === lastKey) return;
+  const prev = lastKey ? JSON.parse(lastKey) : null;
+  if (prev && r.n) { const was = prev[6], now = depData[`${r.id}:${r.n}`]?.stages?.map((s) => s.state); if (was && now && was.some((s, i) => s[0] === "running" && now[i] !== "running")) { for (const k of Object.keys(summaries)) if (k.startsWith(`${r.id}:${r.n}:`)) delete summaries[k]; fileKey = null; } }
+  lastKey = key;
+  render();
+}
+document.addEventListener("focusin", (e) => { if (e.target.matches("textarea, input[type=text], select") && e.target.closest("#app")) editing = true; });
+document.addEventListener("focusout", () => { setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) editing = false; }, 50); });
+async function poll() { if (editing || document.hidden) return; await load(); renderIfChanged(); }
+route = parseRoute();
+load().then(() => { render(); lastKey = null; renderIfChanged(); });
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

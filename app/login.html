@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("darkUi")==="1")document.documentElement.classList.add("dark-ui")}catch{}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Obliviate</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--border:#e3e8ef;--text:#1c2027;--muted:#5b6370;--accent:#2a6fdb;--accent-fg:#fff;--bad:#c0392b}
+.dark-ui{--bg:#0a0a0a;--card:#171717;--border:#262626;--text:#fafafa;--muted:#94a3b8;--accent:#fbbf24;--accent-fg:#0a0a0a;--bad:#f87171}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;box-sizing:border-box}
+h1{font-size:1.1rem;margin:0 0 4px}p{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+input{font:inherit;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+button{font:inherit;padding:10px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-fg);font-weight:600;cursor:pointer}
+.error{color:var(--bad);font-size:.88rem;min-height:1.3em;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Obliviate</h1>
+  <p>Contains patient data. Sign in to continue.</p>
+  <div class="error">{{error}}</div>
+  <form method="post" action="/login">
+    <label>Username<input name="user" autocomplete="username" required autofocus></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+</div>
+</body>
+</html>

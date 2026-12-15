@@ -1,0 +1,33 @@
+name: Bug or idea
+description: Something Obliviate gets wrong, or something it should do. Synthetic data only.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Never paste real records, real file or folder names, or screenshots of real records. Show the problem on `examples/synthetic-5-patients.zip` or other made-up data.
+
+        Report a security problem privately, as SECURITY.md says, not here.
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: Data
+      options:
+        - label: Everything in this issue is synthetic. It holds no real patient data.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what you want
+      description: For a bug, say what you did, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to see it
+      description: The synthetic input, the stage, and the command or the steps in the app.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit you ran (`git rev-parse --short HEAD`) and the models you picked.

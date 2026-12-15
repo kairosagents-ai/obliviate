@@ -1,0 +1,19 @@
+This product includes data from these sources:
+
+engine/assets/nicknames.json
+  Built from names.csv in https://github.com/carltonnorthern/nicknames
+  Licensed under the Apache License, Version 2.0.
+
+engine/assets/first-names.json
+  Built from US Social Security Administration baby names
+  (https://www.ssa.gov/OACT/babynames/), as aggregated in
+  https://github.com/hadley/data-baby-names.
+
+docs/images/before.jpg, and docs/images/after.jpg made from it
+  A page from the Paint It, Black dataset
+  (https://huggingface.co/datasets/disi-unibo-nlp/paint-it-black),
+  Licensed under the MIT License.
+
+engine/assets/surnames.json
+  Built from the US Census Bureau 2010 surname list
+  (https://www.census.gov/topics/population/genealogy/data/2010_surnames.html).

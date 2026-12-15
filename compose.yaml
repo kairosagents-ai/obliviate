@@ -1,0 +1,13 @@
+services:
+  obliviate:
+    build: .
+    image: obliviate
+    ports:
+      - "127.0.0.1:5200:5200"
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      HOST: 0.0.0.0
+      PORT: 5200
+    volumes:
+      - ./data:/data
